@@ -1,7 +1,7 @@
 [tools]
 prek = "0.6.1"
 ruff = "0.17.6"
-ty = "1.2.0"
+ty = "1.3.0"
 
 [hooks]
 # Install the git hook after `mise install`, so the checks run before each commit.
