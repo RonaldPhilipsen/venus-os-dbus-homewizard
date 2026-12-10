@@ -2,7 +2,7 @@
 
 This driver reads HomeWizard energy meters over HTTPS and shows each meter as a native energy meter on a Victron GX device.
 
-GitHub repository: `https://github.com/<owner>/<repo>`. The owner of the repository replaces `<owner>/<repo>` in this file with the real GitHub path.
+GitHub repository: https://github.com/RonaldPhilipsen/venus-os-dbus-homewizard
 
 ## Index
 
@@ -165,10 +165,10 @@ The owner has not yet tested the TLS certificate test on a GX device.
 
 1. Log in to the GX device with SSH as root. See [Venus OS: Root Access](https://www.victronenergy.com/live/ccgx:root_access#root_access) for details.
 
-2. Download the latest release into `/tmp`. The owner of the repository replaces `<owner>/<repo>` with the real GitHub path first.
+2. Download the latest release into `/tmp`.
 
     ```bash
-    wget -O /tmp/dbus-homewizard.zip https://github.com/<owner>/<repo>/releases/latest/download/dbus-homewizard.zip
+    wget -O /tmp/dbus-homewizard.zip https://github.com/RonaldPhilipsen/venus-os-dbus-homewizard/releases/latest/download/dbus-homewizard.zip
     ```
 
 3. Unzip the file into `/data/etc`. The zip has a top folder named `dbus-homewizard`, so the files go to `/data/etc/dbus-homewizard`. The zip has no `config.ini`, so an update keeps yours.
