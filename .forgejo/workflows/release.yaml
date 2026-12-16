@@ -1,3 +1,5 @@
+# Forgejo runs this workflow. The push mirror of the repository copies the
+# branches and the tags to GitHub, where GitHub Actions is off.
 name: 'Release'
 
 on:
@@ -9,14 +11,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
-permissions: {}
-
 jobs:
   version:
     name: version
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     outputs:
       release: ${{ steps.semVersie.outputs.release }}
       release-notes: ${{ steps.semVersie.outputs.release-notes }}
@@ -38,30 +36,19 @@ jobs:
     needs: version
     if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write # create the release and the tag
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      TAG: ${{ needs.version.outputs.tag }}
-      RELEASE_NOTES: ${{ needs.version.outputs.release-notes }}
-      PRERELEASE: ${{ needs.version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: build zip
         run: scripts/build-zip.sh "$VERSION" dbus-homewizard.zip
-      - name: create release
+      - name: Create the release
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          printf '%s\n' "$RELEASE_NOTES" > "$RUNNER_TEMP/notes.md"
-          args=()
-          if [ "$PRERELEASE" = 'true' ]; then
-            args+=(--prerelease)
-          fi
-          gh release create "$TAG" dbus-homewizard.zip \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$TAG" \
-            --notes-file "$RUNNER_TEMP/notes.md" \
-            "${args[@]}"
+          TOKEN: ${{ github.token }}
+          GH_RELEASE_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+          NOTES: ${{ needs.version.outputs.release-notes }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: .forgejo/release.sh dbus-homewizard.zip
